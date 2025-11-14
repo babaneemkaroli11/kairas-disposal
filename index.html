@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>KAIRA'S DISPOSAL — Marketplace (Amazon-style)</title>
+<meta name="description" content="KAIRA'S DISPOSAL — Full e‑commerce marketplace for disposables across Uttarakhand. Multi-page single-file demo with cart, products, accounts, checkout, admin mock." />
+
+<style>
+:root{--orange:#ff7b00;--orange-2:#ff9a32;--bg:#fff8f2;--muted:#666;--card:#fff;--maxw:1200px}
+*{box-sizing:border-box}body{margin:0;font-family:Inter, system-ui, Roboto, Arial;background:linear-gradient(180deg,var(--bg),#fff);color:#222}
+.wrap{max-width:var(--maxw);margin:18px auto;padding:16px}
+header{display:flex;align-items:center;gap:12px}
+.logo{width:64px;height:64px;border-radius:12px;background:linear-gradient(135deg,var(--orange),var(--orange-2));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900}
+.search{flex:1;display:flex;gap:8px}
+.search input{flex:1;padding:12px;border-radius:10px;border:1px solid #f0e0d6}
+.icon-btn{padding:10px;border-radius:10px;background:#fff;box-shadow:0 8px 20px rgba(0,0,0,0.06);cursor:pointer}
+.nav{display:flex;gap:14px;align-items:center;margin-top:12px}
+.nav a{color:var(--muted);text-decoration:none}
+.page{display:none}
+.page.show{display:block}
+.hero{display:flex;gap:16px;align-items:center;padding:22px;border-radius:12px;background:linear-gradient(90deg, rgba(255,123,0,0.05), rgba(255,154,50,0.02))}
+.columns{display:grid;grid-template-columns:260px 1fr 320px;gap:16px;margin-top:16px}
+.card{background:var(--card);padding:12px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,0.06)}
+.products{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.product{border-radius:10px;padding:12px;background:#fff;display:flex;flex-direction:column;transition:transform .25s}
+.product:hover{transform:translateY(-8px)}
+.product .img{height:160px;overflow:hidden;border-radius:8px}
+.price{color:var(--orange);font-weight:800}
+.cta{background:var(--orange);color:#fff;padding:10px;border-radius:10px;border:none;cursor:pointer}
+.small{color:var(--muted);font-size:13px}
+.cart-panel{position:fixed;right:18px;top:120px;width:320px;z-index:200}
+.cart-xs{display:flex;flex-direction:column;gap:8px}
+.modal{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.5);z-index:999;opacity:0;pointer-events:none;transition:opacity .2s}
+.modal.show{opacity:1;pointer-events:all}
+.modal-card{background:#fff;padding:18px;border-radius:12px;max-width:920px;width:94%}
+.btn-outline{background:#fff;border:1px solid #ffd6b8;color:var(--orange);padding:10px;border-radius:10px}
+.account-area{display:flex;gap:12px;align-items:center}
+.crumbs{font-size:13px;color:var(--muted);margin:8px 0}
+@media(max-width:1000px){.products{grid-template-columns:repeat(2,1fr)}.columns{grid-template-columns:1fr}.cart-panel{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">KD</div>
+    <div>
+      <div style="font-size:18px;font-weight:800">KAIRA'S DISPOSAL</div>
+      <div style="font-size:12px;color:var(--muted)">Disposable marketplace + Uttarakhand transport</div>
+    </div>
+    <div class="search">
+      <input id="globalSearch" placeholder="Search products, e.g. plates, cups..." />
+      <button class="icon-btn" id="searchBtn">Search</button>
+    </div>
+    <div class="account-area">
+      <div id="userName" style="font-weight:700;color:var(--muted)">Guest</div>
+      <button class="icon-btn" id="accountBtn">Account</button>
+      <button class="icon-btn" id="ordersBtn">Orders</button>
+      <button class="icon-btn" id="adminBtn">Admin</button>
+      <button class="icon-btn" id="cartOpen">Cart (<span id="cartCount">0</span>)</button>
+    </div>
+  </header>
+
+  <nav class="nav">
+    <a href="#" onclick="showPage('home')">Home</a>
+    <a href="#" onclick="showPage('market')">Marketplace</a>
+    <a href="#" onclick="showPage('sell')">Sell (Vendor)</a>
+    <a href="#" onclick="showPage('contact')">Contact</a>
+  </nav>
+
+  <!-- PAGES -->
+  <main>
+    <!-- HOME -->
+    <section id="home" class="page show">
+      <div class="hero">
+        <div style="flex:1">
+          <h2 style="color:var(--orange)">Buy disposables & book transport across Uttarakhand</h2>
+          <p class="small">A full marketplace experience built for events, caterers and retailers — secure checkout, delivery tracking and seller support.</p>
+          <div style="margin-top:12px;display:flex;gap:8px">
+            <button class="cta" onclick="showPage('market')">Shop Now</button>
+            <button class="btn-outline" onclick="showPage('contact')">Book Transport</button>
+          </div>
+        </div>
+        <div style="width:380px">
+          <div class="card">
+            <h4>Quick estimate</h4>
+            <input id="homeDistrict" placeholder="Enter district (e.g. Dehradun)" style="width:100%;padding:10px;border-radius:8px;border:1px solid #f0e0d6" />
+            <div style="margin-top:10px;display:flex;gap:8px">
+              <button class="cta" id="homeEstimate">Get Estimate</button>
+              <button class="btn-outline" onclick="showPage('contact')">Contact</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="card">
+          <h3>Top categories</h3>
+          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+            <button class="chip" onclick="filterCategory('plates')">Plates</button>
+            <button class="chip" onclick="filterCategory('cups')">Cups</button>
+            <button class="chip" onclick="filterCategory('boxes')">Food Boxes</button>
+            <button class="chip" onclick="filterCategory('combos')">Combo Packs</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Why choose KAIRA'S</h3>
+          <ul class="small">
+            <li>Specialized in Uttarakhand routes and hill transport</li>
+            <li>Insured loads for big events</li>
+            <li>Sustainable / biodegradable options</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- MARKETPLACE -->
+    <section id="market" class="page">
+      <div class="columns">
+        <aside class="card">
+          <h4>Filters</h4>
+          <div style="margin-top:8px">
+            <label>Min Price</label><input id="minPrice" type="number" placeholder="0" style="width:100%;padding:8px;border-radius:8px;border:1px solid #f0e0d6;margin-top:6px" />
+            <label style="margin-top:8px">Max Price</label><input id="maxPrice" type="number" placeholder="2000" style="width:100%;padding:8px;border-radius:8px;border:1px solid #f0e0d6;margin-top:6px" />
+            <div style="margin-top:8px;display:flex;gap:8px"><button class="cta" id="applyFilters">Apply</button><button class="btn-outline" onclick="resetFilters()">Reset</button></div>
+          </div>
+        </aside>
+
+        <section>
+          <div class="crumbs" id="crumbs">All Products</div>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <h2 style="color:var(--orange)">Marketplace</h2>
+            <div class="small">Showing <span id="showCount">0</span> items</div>
+          </div>
+
+          <div class="products" id="marketProducts"></div>
+        </section>
+
+        <aside class="card">
+          <h3>Cart</h3>
+          <div id="miniCart" class="cart-xs"></div>
+          <div style="margin-top:8px;display:flex;gap:8px"><button class="cta" onclick="openCart()">Open full cart</button><button class="btn-outline" onclick="clearCart()">Clear</button></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- SELL / VENDOR PAGE -->
+    <section id="sell" class="page card">
+      <h2>Sell on KAIRA'S DISPOSAL</h2>
+      <p class="small">Vendor onboarding demo (mock). Add products to marketplace (saved in localStorage).</p>
+      <form id="vendorForm" onsubmit="return addProductFromVendor(event)">
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <input id="vTitle" placeholder="Product title" style="flex:1;padding:8px;border-radius:8px;border:1px solid #f0e0d6" required />
+          <input id="vPrice" placeholder="Price" type="number" style="width:120px;padding:8px;border-radius:8px;border:1px solid #f0e0d6" required />
+          <input id="vCat" placeholder="Category" style="width:160px;padding:8px;border-radius:8px;border:1px solid #f0e0d6" required />
+        </div>
+        <textarea id="vDesc" placeholder="Short description" style="width:100%;margin-top:8px;padding:8px;border-radius:8px;border:1px solid #f0e0d6"></textarea>
+        <input id="vImg" placeholder="Image URL" style="width:100%;margin-top:8px;padding:8px;border-radius:8px;border:1px solid #f0e0d6" />
+        <div style="margin-top:8px"><button class="cta">Add Product</button></div>
+      </form>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact" class="page card">
+      <h2>Contact & Transport Booking</h2>
+      <p class="small">Fill booking form — we will contact you to confirm transport schedule.</p>
+      <form id="bookingForm" onsubmit="return sendBooking(event)">
+        <input id="bkName" placeholder="Full name" required style="width:100%;padding:8px;border-radius:8px;border:1px solid #f0e0d6;margin-top:8px" />
+        <input id="bkPhone" placeholder="Phone" required style="width:100%;padding:8px;border-radius:8px;border:1px solid #f0e0d6;margin-top:8px" />
+        <input id="bkDistrict" placeholder="Delivery district" required style="width:100%;padding:8px;border-radius:8px;border:1px solid #f0e0d6;margin-top:8px" />
+        <textarea id="bkDetails" placeholder="Order / transport details" style="width:100%;padding:8px;border-radius:8px;border:1px solid #f0e0d6;margin-top:8px"></textarea>
+        <div style="margin-top:8px"><button class="cta">Send Booking</button></div>
+      </form>
+    </section>
+
+    <!-- CART / CHECKOUT PAGE -->
+    <section id="cart" class="page">
+      <div style="display:grid;grid-template-columns:1fr 380px;gap:16px">
+        <div>
+          <h2>Cart & Checkout</h2>
+          <div id="cartFullList" class="card" style="margin-top:8px"></div>
+          <div style="margin-top:12px;display:flex;gap:8px"><button class="cta" id="proceedCheckout">Proceed to Pay</button><button class="btn-outline" onclick="clearCart()">Clear Cart</button></div>
+        </div>
+        <aside class="card">
+          <h3>Order Summary</h3>
+          <div class="small">Items: <span id="cartItemsCount">0</span></div>
+          <div style="font-size:20px;font-weight:800;color:var(--orange);margin-top:10px">Total: <span id="cartTotal">₹0</span></div>
+
+          <div style="margin-top:12px">
+            <h4>Delivery Address</h4>
+            <textarea id="checkoutAddress" placeholder="Full delivery address in Uttarakhand" style="width:100%;padding:8px;border-radius:8px;border:1px solid #f0e0d6"></textarea>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ORDERS -->
+    <section id="orders" class="page card">
+      <h2>Your Orders</h2>
+      <div id="ordersList"></div>
+    </section>
+
+    <!-- ADMIN MOCK -->
+    <section id="admin" class="page card">
+      <h2>Admin Dashboard (Mock)</h2>
+      <p class="small">Manage products and view orders (demo only).</p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px">
+        <button onclick="exportData()" class="btn-outline">Export Data (console)</button>
+        <button onclick="clearAllData()" class="btn-outline">Clear All Local DB</button>
+      </div>
+      <div style="margin-top:12px"><h3>Products</h3><div id="adminProducts"></div></div>
+      <div style="margin-top:12px"><h3>Orders</h3><div id="adminOrders"></div></div>
+    </section>
+
+  </main>
+
+  <footer style="margin-top:18px;text-align:center;color:var(--muted)">© <span id="year"></span> KAIRA'S DISPOSAL — Marketplace for disposables • Uttarakhand</footer>
+</div>
+
+<!-- CART PANEL (floating for quick access) -->
+<div class="cart-panel" id="cartPanel">
+  <div class="card">
+    <h4>Quick Cart</h4>
+    <div id="floatingCart"></div>
+    <div style="margin-top:8px;display:flex;gap:8px"><button class="cta" onclick="showPage('cart')">Open Cart</button><button class="btn-outline" onclick="clearCart()">Clear</button></div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div id="modal" class="modal" onclick="hideModal(event)"><div class="modal-card" id="modalCard"></div></div>
+
+<script>
+// ---------- Data & State ----------
+const DEFAULT_PRODUCTS = [
+  {id:1,title:'Biodegradable Plates - 100 pcs',price:499,cat:'plates',img:'https://images.unsplash.com/photo-1551024709-8f23befc6b56?auto=format&fit=crop&w=800&q=60',rating:4.6,desc:'Compostable plates for events.'},
+  {id:2,title:'Premium Disposable Cups - 200 pcs',price:699,cat:'cups',img:'https://images.unsplash.com/photo-1585238342028-22a8e7f6e7d6?auto=format&fit=crop&w=800&q=60',rating:4.4,desc:'Sturdy cups for beverages.'},
+  {id:3,title:'Eco Food Boxes - 50 pcs',price:599,cat:'boxes',img:'https://images.unsplash.com/photo-1542444459-db2c03edb7c3?auto=format&fit=crop&w=800&q=60',rating:4.7,desc:'Leak-proof compostable food boxes.'},
+  {id:4,title:'Leaf Plates - 50 pcs',price:449,cat:'plates',img:'https://images.unsplash.com/photo-1526318472351-c75fcf0701b6?auto=format&fit=crop&w=800&q=60',rating:4.2,desc:'Natural leaf plates.'},
+  {id:5,title:'Paper Cups 250ml - 100 pcs',price:259,cat:'cups',img:'https://images.unsplash.com/photo-1528756514091-dee5ecaa3278?auto=format&fit=crop&w=800&q=60',rating:4.3,desc:'Disposable paper cups.'},
+  {id:6,title:'Event Combo Pack — Plates + Cups + Spoons',price:1299,cat:'combos',img:'https://images.unsplash.com/photo-1496483648148-47c686dc86a8?auto=format&fit=crop&w=800&q=60',rating:4.9,desc:'Best for parties.'}
+];
+
+let DB = {
+  products: JSON.parse(localStorage.getItem('kd_products')||'null') || DEFAULT_PRODUCTS,
+  cart: JSON.parse(localStorage.getItem('kd_cart')||'[]'),
+  orders: JSON.parse(localStorage.getItem('kd_orders')||'[]'),
+  user: JSON.parse(localStorage.getItem('kd_user')||'null')
+};
+
+// ---------- Utilities ----------
+const $ = id=>document.getElementById(id);
+const fmt = v=>'₹'+v;
+function saveDB(){ localStorage.setItem('kd_products', JSON.stringify(DB.products)); localStorage.setItem('kd_cart', JSON.stringify(DB.cart)); localStorage.setItem('kd_orders', JSON.stringify(DB.orders)); localStorage.setItem('kd_user', JSON.stringify(DB.user)); }
+
+// ---------- Navigation ----------
+function showPage(page){ document.querySelectorAll('.page').forEach(p=>p.classList.remove('show')); $(page).classList.add('show'); window.scrollTo({top:0,behavior:'smooth'}); if(page==='market') renderMarket(); if(page==='cart') renderCartFull(); if(page==='orders') renderOrders(); if(page==='admin') renderAdmin(); }
+
+document.getElementById('searchBtn').addEventListener('click',()=>{ const q = $('globalSearch').value.trim().toLowerCase(); if(!q) { renderMarket(); showPage('market'); return;} const res = DB.products.filter(p=>p.title.toLowerCase().includes(q)||p.desc.toLowerCase().includes(q)); renderMarket(res); showPage('market'); });
+
+// ---------- Market Render ----------
+function renderMarket(list){ const data = list||DB.products; $('marketProducts').innerHTML=''; data.forEach(p=>{ const el = document.createElement('div'); el.className='product'; el.innerHTML = `<div class="img"><img src="${p.img}" style="width:100%;height:100%;object-fit:cover"/></div><h3>${p.title}</h3><div style="display:flex;justify-content:space-between;align-items:center"><div class="price">${fmt(p.price)}</div><div class="small">⭐ ${p.rating}</div></div><p class="small">${p.desc}</p><div style="margin-top:8px;display:flex;gap:8px"><button class="cta" onclick="openQuick(${p.id})">Buy</button><button class="btn-outline" onclick="openQuick(${p.id},true)">Details</button></div>`; $('marketProducts').appendChild(el); }); $('showCount').textContent = data.length; }
+
+function filterCategory(cat){ const res = DB.products.filter(p=>p.cat===cat); renderMarket(res); $('crumbs').textContent = 'Category: '+cat; showPage('market'); }
+
+function resetFilters(){ renderMarket(); $('minPrice').value=''; $('maxPrice').value=''; $('crumbs').textContent = 'All Products'; }
+
+document.getElementById('applyFilters').addEventListener('click',()=>{ const min = Number($('minPrice').value||0); const max = Number($('maxPrice').value||999999); const res = DB.products.filter(p=>p.price>=min && p.price<=max); renderMarket(res); });
+
+// ---------- Quick modal / Buy flow ----------
+function openQuick(id,details=false){ const p = DB.products.find(x=>x.id===id); if(!p) return; $('modalCard').innerHTML = `<div style="display:flex;gap:12px"><div style="flex:1"><img src="${p.img}" style="width:100%;border-radius:8px"/></div><div style="flex:1"><h2>${p.title}</h2><div class="small">⭐ ${p.rating} • ${fmt(p.price)}</div><p class="small" style="margin-top:8px">${p.desc}</p><div style="margin-top:12px;display:flex;gap:8px"><input id="buyQty" type="number" value="1" min="1" style="width:90px;padding:8px;border-radius:8px;border:1px solid #f0e0d6"/><button class="cta" onclick="addToCart(${p.id},Number(document.getElementById('buyQty').value||1)); hideModal();">Add to Cart</button><button class="btn-outline" onclick="hideModal()">Close</button></div></div></div>`; $('modal').classList.add('show'); }
+function hideModal(e){ if(e && e.target!==$('modal')) return; $('modal').classList.remove('show'); }
+
+// ---------- Cart ----------
+function addToCart(id,qty=1){ const prod = DB.products.find(p=>p.id===id); if(!prod) return; const it = DB.cart.find(c=>c.id===id); if(it) it.qty += qty; else DB.cart.push({id:prod.id,title:prod.title,price:prod.price,qty}); saveDB(); renderFloatingCart(); renderMiniCart(); updateCartCount(); flashCart(); }
+function changeQty(id,delta){ const it = DB.cart.find(c=>c.id===id); if(!it) return; it.qty += delta; if(it.qty<1) DB.cart = DB.cart.filter(x=>x.id!==id); saveDB(); renderCartFull(); renderFloatingCart(); renderMiniCart(); updateCartCount(); }
+function clearCart(){ if(!confirm('Clear cart?')) return; DB.cart = []; saveDB(); renderCartFull(); renderFloatingCart(); renderMiniCart(); updateCartCount(); }
+function updateCartCount(){ const cnt = DB.cart.reduce((s,i)=>s+i.qty,0); $('cartCount').textContent = cnt; }
+function renderFloatingCart(){ const wrap = $('floatingCart'); wrap.innerHTML=''; DB.cart.forEach(it=>{ const node = document.createElement('div'); node.style.display='flex'; node.style.justifyContent='space-between'; node.style.alignItems='center'; node.innerHTML = `<div><strong style="display:block">${it.title}</strong><div class="small">${fmt(it.price)} x ${it.qty}</div></div><div style="display:flex;flex-direction:column;gap:6px"><button class="btn-outline" onclick="changeQty(${it.id},1)">+</button><button class="btn-outline" onclick="changeQty(${it.id},-1)">-</button></div>`; wrap.appendChild(node); }); }
+function renderMiniCart(){ const wrap = $('miniCart'); wrap.innerHTML=''; DB.cart.forEach(it=>{ const el = document.createElement('div'); el.style.display='flex'; el.style.justifyContent='space-between'; el.innerHTML = `<div>${it.title} x ${it.qty}</div><div class="small">${fmt(it.price*it.qty)}</div>`; wrap.appendChild(el); }); }
+
+function renderCartFull(){ const wrap = $('cartFullList'); wrap.innerHTML=''; if(DB.cart.length===0) wrap.innerHTML='<div class="card small">Cart is empty</div>'; DB.cart.forEach(it=>{ const el = document.createElement('div'); el.className='card'; el.style.marginBottom='8px'; el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><div><strong>${it.title}</strong><div class="small">${fmt(it.price)} each</div></div><div><div style="display:flex;gap:6px;align-items:center"><button class="btn-outline" onclick="changeQty(${it.id},-1)">-</button><div>${it.qty}</div><button class="cta" onclick="changeQty(${it.id},1)">+</button></div><div style="margin-top:8px" class="small">Subtotal: ${fmt(it.price*it.qty)}</div></div></div>`; wrap.appendChild(el); }); $('cartItemsCount').textContent = DB.cart.length; const total = DB.cart.reduce((s,i)=>s+i.price*i.qty,0); $('cartTotal').textContent = total?fmt(total):'₹0'; }
+function openCart(){ showPage('cart'); }
+function flashCart(){ const el = document.getElementById('cartOpen'); el.style.transform='scale(1.06)'; setTimeout(()=>el.style.transform='none',300); }
+
+// ---------- Checkout / Payment Simulation ----------
+document.getElementById('proceedCheckout').addEventListener('click',()=>{
+  if(DB.cart.length===0){ alert('Cart empty'); return; }
+  showPaymentOptions();
+});
+
+function showPaymentOptions(){ $('modalCard').innerHTML = `<h3>Choose payment method</h3><div style="display:flex;gap:8px;margin-top:8px"><button class="cta" onclick="simulateUPI()">UPI / QR Pay</button><button class="btn-outline" onclick="simulateCOD()">Cash on Delivery</button></div><div style="margin-top:12px"><label>Delivery address</label><textarea id="payAddress" style="width:100%;padding:8px;border-radius:8px;border:1px solid #f0e0d6">${DB.user?.address||''}</textarea></div>`; $('modal').classList.add('show'); }
+
+function simulateUPI(){ const addr = $('payAddress').value.trim(); if(!addr){ alert('Enter delivery address'); return; } // Simple simulated payment flow
+  const total = DB.cart.reduce((s,i)=>s+i.price*i.qty,0);
+  hideModal(); const ref = 'KD'+Date.now(); // pretend payment succeeded
+  const order = {id:ref,items:DB.cart.slice(),total,method:'UPI',status:'Paid',address:addr,created:new Date().toISOString()}; DB.orders.push(order); DB.cart = []; saveDB(); renderOrders(); renderCartFull(); renderFloatingCart(); renderMiniCart(); updateCartCount(); alert('Payment successful. Order ref: '+ref); showPage('orders'); }
+
+function simulateCOD(){ const addr = $('payAddress').value.trim(); if(!addr){ alert('Enter delivery address'); return; } const total = DB.cart.reduce((s,i)=>s+i.price*i.qty,0); const ref = 'KD'+Date.now(); const order = {id:ref,items:DB.cart.slice(),total,method:'COD',status:'Pending',address:addr,created:new Date().toISOString()}; DB.orders.push(order); DB.cart = []; saveDB(); renderOrders(); renderCartFull(); renderFloatingCart(); renderMiniCart(); updateCartCount(); hideModal(); alert('Order placed (Cash on Delivery). Ref: '+ref); showPage('orders'); }
+
+// ---------- Orders / Account ----------
+function renderOrders(){ const wrap = $('ordersList'); wrap.innerHTML=''; if(DB.orders.length===0) wrap.innerHTML='<div class="small">No orders yet.</div>'; DB.orders.slice().reverse().forEach(o=>{ const el = document.createElement('div'); el.className='card'; el.style.marginBottom='8px'; el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><div><strong>Order ${o.id}</strong><div class="small">${new Date(o.created).toLocaleString()}</div></div><div style="text-align:right"><div class="small">${o.method} • ${o.status}</div><div style="font-weight:800;color:var(--orange);margin-top:8px">${fmt(o.total)}</div></div></div><div style="margin-top:8px"><strong>Delivery:</strong> <div class="small">${o.address}</div></div>`; wrap.appendChild(el); }); }
+
+// ---------- Admin ----------
+function renderAdmin(){ // products
+  const pwrap = $('adminProducts'); pwrap.innerHTML=''; DB.products.forEach(p=>{ const el = document.createElement('div'); el.className='card'; el.style.marginBottom='8px'; el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><div><strong>${p.title}</strong><div class="small">${p.cat} • ${fmt(p.price)}</div></div><div><button onclick="removeProduct(${p.id})" class="btn-outline">Remove</button></div></div>`; pwrap.appendChild(el); }); // orders
+  const owrap = $('adminOrders'); owrap.innerHTML=''; DB.orders.slice().reverse().forEach(o=>{ const el = document.createElement('div'); el.className='card'; el.style.marginBottom='8px'; el.innerHTML = `<div style="display:flex;justify-content:space-between"><div><strong>${o.id}</strong><div class="small">${new Date(o.created).toLocaleString()}</div></div><div style="text-align:right"><div class="small">${o.method} • ${o.status}</div><div style="font-weight:800;color:var(--orange)}">${fmt(o.total)}</div></div></div>`; owrap.appendChild(el); }); }
+
+function removeProduct(id){ if(!confirm('Remove product?')) return; DB.products = DB.products.filter(p=>p.id!==id); saveDB(); renderMarket(); renderAdmin(); }
+
+// ---------- Vendor add product ----------
+function addProductFromVendor(e){ e.preventDefault(); const t=$('vTitle').value.trim(); const pr=Number($('vPrice').value); const cat=$('vCat').value.trim(); const desc=$('vDesc').value.trim(); const img=$('vImg').value.trim()||'https://images.unsplash.com/photo-1496483648148-47c686dc86a8?auto=format&fit=crop&w=800&q=60'; const id = Date.now(); DB.products.push({id,title:t,price:pr,cat,desc,img,rating:4.5}); saveDB(); $('vTitle').value=''; $('vPrice').value=''; $('vCat').value=''; $('vDesc').value=''; $('vImg').value=''; alert('Product added'); renderMarket(); return false; }
+
+// ---------- Booking form ----------
+function sendBooking(e){ e.preventDefault(); const name=$('bkName').value.trim(); const phone=$('bkPhone').value.trim(); const district=$('bkDistrict').value.trim(); const details=$('bkDetails').value.trim(); if(!name||!phone||!district){ alert('Fill required fields'); return false;} // Save as a lightweight booking order
+  const ref='BK'+Date.now(); DB.orders.push({id:ref,items:[],total:0,method:'Booking',status:'Requested',address:district,contact:{name,phone},created:new Date().toISOString(),notes:details}); saveDB(); alert('Booking sent. Ref: '+ref); $('bkName').value=''; $('bkPhone').value=''; $('bkDistrict').value=''; $('bkDetails').value=''; showPage('orders'); return false; }
+
+// ---------- Vendor / Admin helpers ----------
+function exportData(){ console.log('Products',DB.products); console.log('Orders',DB.orders); console.log('Cart',DB.cart); alert('Data exported to console'); }
+function clearAllData(){ if(!confirm('Clear all local data?')) return; localStorage.clear(); location.reload(); }
+
+// ---------- Account modal ----------
+$('accountBtn').addEventListener('click',()=>{ const user = DB.user || {}; $('modalCard').innerHTML = `<h3>Account</h3><div style="display:flex;gap:8px"><input id="accName" placeholder="Name" style="flex:1;padding:8px;border-radius:8px;border:1px solid #f0e0d6" value="${user?.name||''}" /><input id="accPhone" placeholder="Phone" style="width:160px;padding:8px;border-radius:8px;border:1px solid #f0e0d6" value="${user?.phone||''}" /></div><div style="margin-top:8px"><textarea id="accAddr" placeholder="Default address" style="width:100%;padding:8px;border-radius:8px;border:1px solid #f0e0d6">${user?.address||''}</textarea></div><div style="margin-top:8px;display:flex;gap:8px"><button class="cta" onclick="saveAccount()">Save</button><button class="btn-outline" onclick="hideModal()">Close</button></div>`; $('modal').classList.add('show'); });
+function saveAccount(){ const name=$('accName').value.trim(); const phone=$('accPhone').value.trim(); const addr=$('accAddr').value.trim(); if(!name||!phone){ alert('Enter name and phone'); return; } DB.user={name,phone,address:addr}; saveDB(); $('userName').textContent = name; hideModal(); alert('Saved'); }
+
+// ---------- Utility small UI ----------
+$('ordersBtn').addEventListener('click',()=>{ showPage('orders'); });
+$('adminBtn').addEventListener('click',()=>{ showPage('admin'); });
+$('cartOpen').addEventListener('click',()=>{ showPage('cart'); });
+$('homeEstimate').addEventListener('click',()=>{ const d=$('homeDistrict').value.trim(); if(!d){ alert('Enter district'); return;} alert('Rough transport estimate to '+d+': ₹'+(Math.floor(Math.random()*800)+200)); });
+$('year').textContent = new Date().getFullYear();
+
+// Initialize UI
+renderMarket(); renderFloatingCart(); renderMiniCart(); renderCartFull(); renderOrders(); updateCartCount(); if(DB.user) $('userName').textContent = DB.user.name;
+
+// expose some functions to buttons in html
+window.openQuick = openQuick; window.addToCart = addToCart; window.changeQty = changeQty; window.clearCart = clearCart; window.openCart = openCart; window.removeProduct = removeProduct; window.filterCategory = filterCategory; window.showPage = showPage;
+
+</script>
+</body>
+</html>
